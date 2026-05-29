@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadoras de Tese — Carteira</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root{--bg:#0e0f11;--bg2:#16181c;--bg3:#1e2026;--border:#2a2d35;--text:#e8eaf0;--text2:#8b8fa8;--text3:#555a6e;--green:#2eca8a;--red:#e05252;--gold:#d4a843;--blue:#4a8ef5}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* TOP BAR */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:1.1rem 2.5rem;border-bottom:1px solid var(--border);background:var(--bg);position:sticky;top:0;z-index:100}
+.topbar-logo{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:var(--gold)}
+.topbar-sub{font-size:.7rem;color:var(--text3);font-family:'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase}
+.nav-tabs{display:flex;gap:.4rem}
+.nav-tab{background:none;border:1px solid var(--border);color:var(--text2);font-family:'DM Mono',monospace;font-size:.73rem;padding:.4rem .9rem;border-radius:4px;cursor:pointer;transition:all .2s;letter-spacing:.04em}
+.nav-tab:hover{border-color:var(--gold);color:var(--gold)}
+.nav-tab.active{background:var(--gold);border-color:var(--gold);color:#0e0f11;font-weight:500}
+
+/* HERO */
+.hero{padding:3rem 2.5rem 1.8rem;border-bottom:1px solid var(--border);background:linear-gradient(160deg,#16181c 60%,#1a1b10 100%)}
+.hero-label{font-family:'DM Mono',monospace;font-size:.68rem;color:var(--gold);letter-spacing:.12em;text-transform:uppercase;margin-bottom:.6rem}
+.hero-title{font-family:'Playfair Display',serif;font-size:2.4rem;font-weight:900;line-height:1.1;max-width:580px;margin-bottom:.9rem}
+.hero-title span{color:var(--gold)}
+.hero-desc{font-size:.88rem;color:var(--text2);max-width:540px;line-height:1.7}
+
+/* MAIN */
+.main{padding:1.8rem 2.5rem}
+.panel{display:none;animation:fadeIn .3s ease}
+.panel.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* COTAÇÃO PILL */
+.quote-bar{display:flex;align-items:center;gap:.6rem;margin-bottom:1.5rem;flex-wrap:wrap}
+.quote-pill{display:flex;align-items:center;gap:.5rem;background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:.5rem 1rem;font-family:'DM Mono',monospace;font-size:.82rem}
+.quote-ticker{color:var(--text3);font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;margin-right:.2rem}
+.quote-price{color:var(--gold);font-weight:500;font-size:1rem}
+.quote-chg{font-size:.72rem}
+.quote-chg.up{color:var(--green)}
+.quote-chg.dn{color:var(--red)}
+.quote-time{font-size:.65rem;color:var(--text3)}
+.quote-status{display:flex;align-items:center;gap:.3rem;font-size:.68rem;color:var(--text3)}
+.dot-live{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+.dot-err{width:6px;height:6px;border-radius:50%;background:var(--red)}
+.dot-load{width:6px;height:6px;border-radius:50%;background:var(--gold);animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* RESET BUTTON */
+.btn-reset{display:inline-flex;align-items:center;gap:.4rem;background:none;border:1px solid var(--border);color:var(--text2);font-family:'DM Mono',monospace;font-size:.72rem;padding:.4rem .9rem;border-radius:4px;cursor:pointer;transition:all .2s;letter-spacing:.04em}
+.btn-reset:hover{border-color:var(--gold);color:var(--gold)}
+.btn-reset svg{width:12px;height:12px;flex-shrink:0}
+.action-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.2rem;flex-wrap:wrap;gap:.8rem}
+.action-bar-left{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}
+
+/* STOCK HEADER */
+.stock-header{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:1.5rem;margin-bottom:1.5rem;padding-bottom:1.5rem;border-bottom:1px solid var(--border)}
+.stock-badge{display:inline-block;background:var(--gold);color:#0e0f11;font-family:'DM Mono',monospace;font-weight:500;font-size:.78rem;padding:.25rem .75rem;border-radius:3px;margin-bottom:.5rem;letter-spacing:.06em}
+.stock-name{font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:700;margin-bottom:.3rem}
+.stock-desc{font-size:.83rem;color:var(--text2);max-width:460px;line-height:1.6}
+.stock-meta{display:flex;gap:1.5rem;flex-wrap:wrap}
+.meta-item{text-align:right}
+.meta-label{font-size:.67rem;color:var(--text3);font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:.08em;margin-bottom:.2rem}
+.meta-value{font-size:1.2rem;font-weight:500;font-family:'DM Mono',monospace}
+.meta-value.neutral{color:var(--gold)}
+
+/* GRID */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:2rem}
+@media(max-width:900px){.grid-2{grid-template-columns:1fr}}
+
+/* SEC TITLE */
+.sec-title{font-family:'DM Mono',monospace;font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;color:var(--text3);margin:1.4rem 0 .7rem;padding-bottom:.4rem;border-bottom:1px solid var(--border)}
+
+/* SLIDERS */
+.sl-block{margin-bottom:.8rem}
+.sl-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:.25rem}
+.sl-label{font-size:.79rem;color:var(--text2)}
+.sl-hint{font-size:.67rem;color:var(--text3);font-family:'DM Mono',monospace}
+.sl-val{font-family:'DM Mono',monospace;font-size:.82rem;color:var(--gold);font-weight:500}
+input[type=range]{width:100%;-webkit-appearance:none;height:3px;border-radius:2px;background:var(--border);outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--gold);border:2px solid var(--bg);box-shadow:0 0 5px rgba(212,168,67,.4);transition:transform .15s}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.3)}
+
+/* DRE */
+.dre{background:var(--bg2);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.dre-row{display:flex;justify-content:space-between;align-items:center;padding:.6rem 1rem;border-bottom:1px solid var(--border);font-size:.8rem}
+.dre-row:last-child{border-bottom:none}
+.dre-row.header,.dre-row.total{background:var(--bg3)}
+.dre-label{color:var(--text2)}
+.dre-label.bold{color:var(--text);font-weight:500}
+.dre-suno{color:var(--blue);font-family:'DM Mono',monospace;font-size:.75rem;min-width:50px;text-align:right}
+.dre-mine{font-family:'DM Mono',monospace;font-size:.75rem;font-weight:500;min-width:50px;text-align:right}
+
+/* RESULT CARDS */
+.result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem;margin:1.4rem 0}
+@media(max-width:600px){.result-grid{grid-template-columns:repeat(2,1fr)}}
+.rcard{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:.9rem;text-align:center;transition:border-color .2s}
+.rcard:hover{border-color:var(--gold)}
+.rcard-label{font-size:.65rem;color:var(--text3);font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:.08em;margin-bottom:.35rem}
+.rcard-value{font-size:1.3rem;font-weight:500;font-family:'DM Mono',monospace}
+.rcard-sub{font-size:.65rem;color:var(--text3);margin-top:.2rem}
+
+/* CHART */
+.chart-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:1.2rem;margin-bottom:1rem}
+.chart-title{font-size:.68rem;color:var(--text3);font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:.08em;margin-bottom:1rem}
+.legend{display:flex;gap:1rem;flex-wrap:wrap;margin-top:.75rem}
+.leg-item{display:flex;align-items:center;gap:.35rem;font-size:.7rem;color:var(--text3)}
+.leg-dot{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+
+/* VERDICT */
+.verdict{border-radius:8px;padding:.9rem 1.2rem;font-size:.83rem;line-height:1.65;border-left:3px solid;margin-top:1rem}
+.verdict.green{background:rgba(46,202,138,.07);border-color:var(--green);color:#a8f0d0}
+.verdict.yellow{background:rgba(212,168,67,.07);border-color:var(--gold);color:#ead89a}
+.verdict.red{background:rgba(224,82,82,.07);border-color:var(--red);color:#f0b8b8}
+
+/* NOTE */
+.note{font-size:.73rem;color:var(--text3);line-height:1.6;margin-top:1.8rem;padding-top:1.2rem;border-bottom:1px solid var(--border)}
+
+/* HOME */
+.home-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(275px,1fr));gap:1.4rem;margin-top:1.4rem}
+.home-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:1.4rem;cursor:pointer;transition:all .25s;position:relative;overflow:hidden}
+.home-card::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(212,168,67,.04) 0%,transparent 60%);pointer-events:none}
+.home-card:hover{border-color:var(--gold);transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,0,0,.4)}
+.home-card-ticker{font-family:'DM Mono',monospace;font-size:.72rem;color:var(--gold);letter-spacing:.1em;margin-bottom:.45rem}
+.home-card-name{font-family:'Playfair Display',serif;font-size:1.35rem;font-weight:700;margin-bottom:.45rem}
+.home-card-desc{font-size:.8rem;color:var(--text2);line-height:1.6;margin-bottom:.9rem}
+.home-card-stats{display:flex;gap:1.4rem;padding-top:.9rem;border-top:1px solid var(--border);flex-wrap:wrap}
+.hcs-label{font-size:.62rem;color:var(--text3);font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:.07em}
+.hcs-value{font-size:.9rem;font-weight:500;font-family:'DM Mono',monospace;color:var(--text)}
+/* cotação ao vivo no home card */
+.hcs-live{color:var(--green)}
+.home-card-arrow{position:absolute;top:1.4rem;right:1.4rem;color:var(--text3);font-size:1.1rem;transition:all .2s}
+.home-card:hover .home-card-arrow{color:var(--gold);transform:translateX(3px)}
+.home-card-logo{width:48px;height:48px;border-radius:8px;object-fit:contain;background:var(--bg3);padding:4px;border:1px solid var(--border);margin-bottom:.75rem;display:block}
+.home-card-logo-wrap{display:flex;align-items:center;gap:.75rem;margin-bottom:.5rem}
+.home-card-logo-wrap .home-card-name{margin-bottom:0}
+.coming-card .home-card-logo{opacity:.4;filter:grayscale(1)}
+
+.coming-card:hover{transform:none;box-shadow:none;border-color:var(--border)}
+.badge-coming{font-family:'DM Mono',monospace;font-size:.62rem;color:var(--text3);border:1px solid var(--border);padding:.18rem .5rem;border-radius:3px;display:inline-block;margin-bottom:.45rem}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div>
+    <div class="topbar-logo">Tese Hub</div>
+    <div class="topbar-sub">Calculadoras de valuation</div>
+  </div>
+  <nav class="nav-tabs">
+    <button class="nav-tab active" onclick="showPanel('home')">Início</button>
+    <button class="nav-tab" onclick="showPanel('vamo3')">VAMO3</button>
+    <button class="nav-tab" onclick="showPanel('klbn4')">KLBN4</button>
+    <button class="nav-tab" onclick="showPanel('prio3')">PRIO3</button>
+    <button class="nav-tab" onclick="showPanel('gmat3')">GMAT3</button>
+  </nav>
+</header>
+
+<div class="hero">
+  <div class="hero-label">▪ Ferramentas de análise</div>
+  <h1 class="hero-title">Valuation <span>interativo</span><br>da sua carteira</h1>
+  <p class="hero-desc">Modelos baseados nas teses da Suno Research com cotações em tempo real e premissas ajustáveis. Explore cenários otimistas, base e pessimistas.</p>
+</div>
+
+<div class="main">
+
+<!-- ══════════ HOME ══════════ -->
+<div id="panel-home" class="panel active">
+  <div class="sec-title">ativos disponíveis</div>
+  <div class="home-cards">
+
+    <div class="home-card" onclick="showPanel('vamo3')">
+      <span class="home-card-arrow">→</span>
+      <div class="home-card-ticker">VAMO3 · Locação de Pesados</div>
+      <div class="home-card-logo-wrap">
+        <img id="logo-vamo3" class="home-card-logo" src="https://raw.githubusercontent.com/thefintz/icones-b3/main/icones/VAMO3.png" alt="VAMO3" onerror="this.style.display='none'">
+        <div class="home-card-name">Vamos</div>
+      </div>
+      <div class="home-card-desc">Líder em locação de caminhões e máquinas. Modelo DCF por yield sobre imobilizado — principal driver: ciclo de juros.</div>
+      <div class="home-card-stats">
+        <div><div class="hcs-label">Preço justo Suno</div><div class="hcs-value" style="color:var(--gold)">R$ 13,60</div></div>
+        <div><div class="hcs-label">Preço-teto</div><div class="hcs-value">R$ 10,90</div></div>
+        <div><div class="hcs-label">Cotação atual</div><div class="hcs-value hcs-live" id="home-vamo-price">carregando…</div></div>
+      </div>
+    </div>
+
+    <div class="home-card" onclick="showPanel('klbn4')">
+      <span class="home-card-arrow">→</span>
+      <div class="home-card-ticker">KLBN4 · Papel & Celulose</div>
+      <div class="home-card-logo-wrap">
+        <img id="logo-klbn4" class="home-card-logo" src="https://raw.githubusercontent.com/thefintz/icones-b3/main/icones/KLBN4.png" alt="KLBN4" onerror="this.style.display='none'">
+        <div class="home-card-name">Klabin</div>
+      </div>
+      <div class="home-card-desc">Maior produtora integrada de papel da América Latina. Modelo por produto (volume × preço/t × câmbio).</div>
+      <div class="home-card-stats">
+        <div><div class="hcs-label">Preço justo Suno</div><div class="hcs-value" style="color:var(--gold)">R$ 5,94</div></div>
+        <div><div class="hcs-label">Preço-teto</div><div class="hcs-value">R$ 5,60</div></div>
+        <div><div class="hcs-label">Cotação atual</div><div class="hcs-value hcs-live" id="home-klbn-price">carregando…</div></div>
+      </div>
+    </div>
+
+    <div class="home-card" onclick="showPanel('prio3')">
+      <span class="home-card-arrow">→</span>
+      <div class="home-card-ticker">PRIO3 · Petróleo & Gás</div>
+      <div class="home-card-logo-wrap">
+        <img id="logo-prio3" class="home-card-logo" src="https://raw.githubusercontent.com/thefintz/icones-b3/main/icones/PRIO3.png" alt="PRIO3" onerror="this.style.display='none'">
+        <div class="home-card-name">PRIO</div>
+      </div>
+      <div class="home-card-desc">Maior junior oil privada brasileira. Modelo FCL normalizado por campo — principal driver: preço do Brent e câmbio.</div>
+      <div class="home-card-stats">
+        <div><div class="hcs-label">Preço justo Suno</div><div class="hcs-value" style="color:var(--gold)">R$ 62,75</div></div>
+        <div><div class="hcs-label">Preço-teto</div><div class="hcs-value">R$ 62,75</div></div>
+        <div><div class="hcs-label">Cotação atual</div><div class="hcs-value hcs-live" id="home-prio-price">carregando…</div></div>
+      </div>
+    </div>
+
+    <div class="home-card" onclick="showPanel('gmat3')">
+      <span class="home-card-arrow">→</span>
+      <div class="home-card-ticker">GMAT3 · Varejo Alimentar</div>
+      <div class="home-card-logo-wrap">
+        <img id="logo-gmat3" class="home-card-logo" src="https://raw.githubusercontent.com/thefintz/icones-b3/main/icones/GMAT3.png" alt="GMAT3" onerror="this.style.display='none'">
+        <div class="home-card-name">Grupo Mateus</div>
+      </div>
+      <div class="home-card-desc">3º maior varejista alimentar do Brasil. Modelo DCF com crescimento explícito — driver central: expansão de lojas e margem EBIT.</div>
+      <div class="home-card-stats">
+        <div><div class="hcs-label">Preço justo Suno</div><div class="hcs-value" style="color:var(--gold)">R$ 7,63</div></div>
+        <div><div class="hcs-label">Preço-teto</div><div class="hcs-value">R$ 6,10</div></div>
+        <div><div class="hcs-label">Cotação atual</div><div class="hcs-value hcs-live" id="home-gmat-price">carregando…</div></div>
+      </div>
+    </div>
+
+    <div class="home-card coming-card">
+      <div class="badge-coming">em breve</div>
+      <div class="home-card-ticker">BBAS3 · Bancos</div>
+      <div class="home-card-logo-wrap">
+        <img id="logo-bbas3" class="home-card-logo" src="https://raw.githubusercontent.com/thefintz/icones-b3/main/icones/BBAS3.png" alt="BBAS3" onerror="this.style.display='none'">
+        <div class="home-card-name">Banco do Brasil</div>
+      </div>
+      <div class="home-card-desc">Modelo P/L + dividend yield ajustado ao risco político.</div>
+      <div class="home-card-stats"><div><div class="hcs-label">Modelo</div><div class="hcs-value" style="color:var(--text3)">P/L + DY</div></div></div>
+    </div>
+
+    <div class="home-card coming-card">
+      <div class="badge-coming">em breve</div>
+      <div class="home-card-ticker">ITSA4 · Holding</div>
+      <div class="home-card-logo-wrap">
+        <img id="logo-itsa4" class="home-card-logo" src="https://raw.githubusercontent.com/thefintz/icones-b3/main/icones/ITSA4.png" alt="ITSA4" onerror="this.style.display='none'">
+        <div class="home-card-name">Itaúsa</div>
+      </div>
+      <div class="home-card-desc">Valuation por NAV (desconto de holding) e fluxo de dividendos.</div>
+      <div class="home-card-stats"><div><div class="hcs-label">Modelo</div><div class="hcs-value" style="color:var(--text3)">NAV / DY</div></div></div>
+    </div>
+
+  </div>
+  <div class="note">⚠ Modelos para estudo de sensibilidade baseados em relatórios da Suno Research. Não constituem recomendação de compra ou venda.</div>
+</div>
+
+<!-- ══════════ VAMO3 ══════════ -->
+<div id="panel-vamo3" class="panel">
+
+  <!-- Cotação ao vivo -->
+  <div class="quote-bar">
+    <div class="quote-pill">
+      <span class="quote-ticker">VAMO3</span>
+      <span class="quote-price" id="v-quote-price">—</span>
+      <span class="quote-chg" id="v-quote-chg"></span>
+      <span class="quote-time" id="v-quote-time"></span>
+    </div>
+    <div class="quote-status"><span class="dot-load" id="v-dot"></span><span id="v-quote-status">buscando cotação…</span></div>
+  </div>
+
+  <div class="stock-header">
+    <div>
+      <div class="stock-badge">VAMO3</div>
+      <div class="stock-name">Vamos Locação</div>
+      <div class="stock-desc">Modelo DCF baseado em yield sobre imobilizado. Premissas críticas: ocupação da frota, yield dos contratos e CDI — o principal determinante do resultado financeiro.</div>
+    </div>
+    <div class="stock-meta">
+      <div class="meta-item"><div class="meta-label">Preço justo Suno</div><div class="meta-value neutral">R$ 13,60</div></div>
+      <div class="meta-item"><div class="meta-label">Preço-teto</div><div class="meta-value">R$ 10,90</div></div>
+      <div class="meta-item"><div class="meta-label">Ações</div><div class="meta-value">1,1 bi</div></div>
+    </div>
+  </div>
+
+  <!-- Action bar -->
+  <div class="action-bar">
+    <div class="action-bar-left">
+      <span style="font-size:.78rem;color:var(--text2)">Comparando com cotação: <strong id="v-ref-label" style="color:var(--gold)">R$ —</strong></span>
+    </div>
+    <button class="btn-reset" onclick="resetVamo()">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 8a6 6 0 1 0 1.5-3.9"/><polyline points="2,4 2,8 6,8"/></svg>
+      Resetar para premissas Suno
+    </button>
+  </div>
+
+  <div class="grid-2">
+    <div>
+      <div class="sec-title">premissas operacionais</div>
+      <div class="sl-block"><div class="sl-top"><span class="sl-label">Imobilizado bruto (R$ bi)</span><span class="sl-hint">Suno: 17,1</span></div><div class="sl-top"><input type="range" id="v-imob" min="15" max="22" step="1" value="17" oninput="calcVamo()"><span class="sl-val" id="vo-imob">17</span></div></div>
+      <div class="sl-block"><div class="sl-top"><span class="sl-label">Taxa de utilização (%)</span><span class="sl-hint">Suno: 95%</span></div><div class="sl-top"><input type="range" id="v-util" min="78" max="97" step="1" value="90" oninput="calcVamo()"><span class="sl-val" id="vo-util">90%</span></div></div>
+      <div class="sl-block"><div class="sl-top"><span class="sl-label">Yield mensal (%)</span><span class="sl-hint">Suno: 2,50%</span></div><div class="sl-top"><input type="range" id="v-yield" min="1.8" max="2.8" step="0.05" value="2.25" oninput="calcVamo()"><span class="sl-val" id="vo-yield">2,25%</span></div></div>
+      <div class="sl-block"><div class="sl-top"><span class="sl-label">CDI (%)</span><span class="sl-hint">Suno: 12%</span></div><div class="sl-top"><input type="range" id="v-cdi" min="10" max="18" step="0.5" value="13" oninput="calcVamo()"><span class="sl-val" id="vo-cdi">13,0%</span></div></div>
+      <div class="sl-block"><div class="sl-top"><span class="sl-label">Múltiplo P/L</span><span class="sl-hint">Suno: 15x</span></div><div class="sl-top"><input type="range" id="v-mult" min="8" max="20" step="1" value="12" oninput="calcVamo()"><span class="sl-val" id="vo-mult">12x</span></div></div>
+    </div>
+    <div>
+      <div class="sec-title">demonstrativo normalizado (R$ bi)</div>
+      <div class="dre">
+        <div class="dre-row header"><span class="dre-label bold">Linha</span><span class="dre-suno">Suno</span><span class="dre-mine">Cenário</span></div>
+        <div class="dre-row"><span class="dre-label">Receita de serviços</span><span class="dre-suno">4,88</span><span class="dre-mine" id="vd-rec">—</span></div>
+        <div class="dre-row"><span class="dre-label">(-) Deduções 10%</span><span class="dre-suno">(0,49)</span><span class="dre-mine" id="vd-ded">—</span></div>
+        <div class="dre-row"><span class="dre-label">Receita líquida</span><span class="dre-suno">4,39</span><span class="dre-mine" id="vd-rl">—</span></div>
+        <div class="dre-row"><span class="dre-label">EBITDA (mg 89%)</span><span class="dre-suno">3,91</span><span class="dre-mine" id="vd-ebitda">—</span></div>
+        <div class="dre-row"><span class="dre-label">(-) Depreciação 5%</span><span class="dre-suno">(0,86)</span><span class="dre-mine" id="vd-dep">—</span></div>
+        <div class="dre-row"><span class="dre-label bold">EBIT</span><span class="dre-suno">3,05</span><span class="dre-mine" id="vd-ebit">—</span></div>
+        <div class="dre-row"><span class="dre-label">(-) Desp. financeira líq.</span><span class="dre-suno">(1,80)</span><span class="dre-mine" id="vd-fin">—</span></div>
+        <div class="dre-row"><span class="dre-label">(-) IR 22%</span><span class="dre-suno">(0,28)</span><span class="dre-mine" id="vd-ir">—</span></div>
+        <div class="dre-row total"><span class="dre-label bold">Lucro normalizado</span><span class="dre-suno">0,98</span><span class="dre-mine" id="vd-lucro">—</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="result-grid">
+    <div class="rcard"><div class="rcard-label">Lucro normalizado</div><div class="rcard-value" id="vm-lucro">—</div><div class="rcard-sub">Suno: R$ 0,98 bi</div></div>
+    <div class="rcard"><div class="rcard-label">Valor justo total</div><div class="rcard-value" id="vm-vj">—</div><div class="rcard-sub">Suno: R$ 14,7 bi</div></div>
+    <div class="rcard"><div class="rcard-label">Preço justo / ação</div><div class="rcard-value" id="vm-pa">—</div><div class="rcard-sub">Suno: R$ 13,60</div></div>
+    <div class="rcard"><div class="rcard-label">Preço-teto (20% MS)</div><div class="rcard-value" id="vm-pt">—</div><div class="rcard-sub">Suno: R$ 10,90</div></div>
+    <div class="rcard"><div class="rcard-label">Múltiplo aplicado</div><div class="rcard-value" id="vm-mult">—</div><div class="rcard-sub">Suno: 15x</div></div>
+    <div class="rcard"><div class="rcard-label">Upside / downside</div><div class="rcard-value" id="vm-upside">—</div><div class="rcard-sub" id="vm-upside-sub">vs cotação —</div></div>
+  </div>
+
+  <div class="chart-wrap">
+    <div class="chart-title">comparativo preço justo × cotação atual</div>
+    <div style="position:relative;height:175px"><canvas id="chart-vamo"></canvas></div>
+    <div class="legend">
+      <div class="leg-item"><div class="leg-dot" style="background:#4a8ef5"></div>Suno (base)</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#e05252"></div>Seu cenário</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#2eca8a"></div>Cotação atual</div>
+    </div>
+  </div>
+
+  <div id="v-verdict" class="verdict green"></div>
+  <div class="note">Modelo: Lucro normalizado × P/L ÷ 1,1 bi ações. Dívida líquida: R$11,96 bi | Spread: CDI+2,5% | Caixa: R$2,8 bi | Depr.: 5% imob. | EBITDA mg: 89%.</div>
+</div>
+
+<!-- ══════════ KLBN4 ══════════ -->
+<div id="panel-klbn4" class="panel">
+
+  <!-- Cotação ao vivo -->
+  <div class="quote-bar">
+    <div class="quote-pill">
+      <span class="quote-ticker">KLBN4</span>
+      <span class="quote-price" id="k-quote-price">—</span>
+      <span class="quote-chg" id="k-quote-chg"></span>
+      <span class="quote-time" id="k-quote-time"></span>
+    </div>
+    <div class="quote-status"><span class="dot-load" id="k-dot"></span><span id="k-quote-status">buscando cotação…</span></div>
+  </div>
+
+  <div class="stock-header">
+    <div>
+      <div class="stock-badge">KLBN4</div>
+      <div class="stock-name">Klabin</div>
+      <div class="stock-desc">Modelo por produto: Receita = Σ(volume × preço/t × câmbio). Câmbio e fibra curta são os principais sensores. Custo flat por tonelada é premissa conservadora da Suno.</div>
+    </div>
+    <div class="stock-meta">
+      <div class="meta-item"><div class="meta-label">Preço justo Suno</div><div class="meta-value neutral">R$ 5,94</div></div>
+      <div class="meta-item"><div class="meta-label">Preço-teto</div><div class="meta-value">R$ 5,60</div></div>
+      <div class="meta-item"><div class="meta-label">Ações</div><div class="meta-value">6,24 bi</div></div>
+    </div>
+  </div>
+
+  <!-- Action bar -->
+  <div class="action-bar">
+    <div class="action-bar-left">
+      <span style="font-size:.78rem;color:var(--text2)">Comparando com cotação: <strong id="k-ref-label" style="color:var(--gold)">R$ —</strong></span>
+    </div>
+    <button class="btn-reset" onclick="resetKlbn()">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 8a6 6 0 1 0 1.5-3.9"/><polyline points="2,4 2,8 6,8"/></svg>
+      Resetar para premissas Suno
+    </button>
+  </div>
+
+  <div class="grid-2">
+    <div>
+      <div class="sec-title">preços dos produtos</div>
+      <div class="sl-block"><div class="sl-top"><span class="sl-label">Fibra curta (US$/t)</span><span class="sl-hint">Suno: 615</span></div><div class="sl-top"><input type="range" id="k-fc" min="400" max="800" step="5" value="560" oninput="calcKlbn()"><span class="sl-val" id="ko-fc">US$ 560</span></div></div>
+      <div class="sl-block"><div class="sl-top"><span class="sl-label">Fibra longa+fluff (US$/t)</span><span class="sl-hint">Suno: 1006</span></div><div class="sl-top"><input type="range" id="k-fl" min="600" max="1300" step="10" value="900" oninput="calcKlbn()"><span class="sl-val" id="ko-fl">US$ 900</span></div></div>
+      <div class="sl-block"><div class="sl-top"><span class="sl-label">Papel cartão (US$/t)</span><span class="sl-hint">Suno: 1105</span></div><div class="sl-top"><input type="range" id="k-pc" min="700" max="1400" step="10" value="950" oninput="calcKlbn()"><span class="sl-val" id="ko-pc">US$ 950</span></div></div>
+      <div class="sl-block"><div class="sl-top"><span class="sl-label">Papel kraft (US$/t)</span><span class="sl-hint">Suno: 811</span></div><div class="sl-top"><input type="range" id="k-pk" min="500" max="1100" step="10" value="720" oninput="calcKlbn()"><span class="sl-val" id="ko-pk">US$ 720</span></div></div>
+      <div class="sl-block"><div class="sl-top"><span class="sl-label">Papelão ondulado (R$/t)</span><span class="sl-hint">Suno: 6.261</span></div><div class="sl-top"><input type="range" id="k-po" min="4000" max="8000" step="100" value="5700" oninput="calcKlbn()"><span class="sl-val" id="ko-po">R$ 5.700</span></div></div>
+      <div class="sl-block"><div class="sl-top"><span class="sl-label">Sacos industriais (R$/t)</span><span class="sl-hint">Suno: 9.363</span></div><div class="sl-top"><input type="range" id="k-si" min="6000" max="12000" step="100" value="8500" oninput="calcKlbn()"><span class="sl-val" id="ko-si">R$ 8.500</span></div></div>
+      <div class="sec-title">macro e estrutura</div>
+      <div class="sl-block"><div class="sl-top"><span class="sl-label">Câmbio R$/US$</span><span class="sl-hint">Suno: 5,50</span></div><div class="sl-top"><input type="range" id="k-fx" min="4.5" max="7.5" step="0.05" value="5.50" oninput="calcKlbn()"><span class="sl-val" id="ko-fx">R$ 5,50</span></div></div>
+      <div class="sl-block"><div class="sl-top"><span class="sl-label">Custo caixa (R$/t)</span><span class="sl-hint">Suno: 3.225</span></div><div class="sl-top"><input type="range" id="k-custo" min="2800" max="4200" step="25" value="3400" oninput="calcKlbn()"><span class="sl-val" id="ko-custo">R$ 3.400</span></div></div>
+      <div class="sl-block"><div class="sl-top"><span class="sl-label">CapEx manutenção (R$ bi)</span><span class="sl-hint">Suno: 2,5</span></div><div class="sl-top"><input type="range" id="k-capex" min="1.5" max="4.0" step="0.1" value="2.8" oninput="calcKlbn()"><span class="sl-val" id="ko-capex">R$ 2,8 bi</span></div></div>
+      <div class="sl-block"><div class="sl-top"><span class="sl-label">Res. financeiro (R$ bi)</span><span class="sl-hint">Suno: 1,10</span></div><div class="sl-top"><input type="range" id="k-fin" min="0.5" max="2.5" step="0.1" value="1.3" oninput="calcKlbn()"><span class="sl-val" id="ko-fin">R$ 1,3 bi</span></div></div>
+      <div class="sl-block"><div class="sl-top"><span class="sl-label">Taxa de desconto real (%)</span><span class="sl-hint">Suno: 10%</span></div><div class="sl-top"><input type="range" id="k-disc" min="8" max="14" step="0.5" value="11" oninput="calcKlbn()"><span class="sl-val" id="ko-disc">11,0%</span></div></div>
+    </div>
+    <div>
+      <div class="sec-title">demonstrativo normalizado (R$ bilhões)</div>
+      <div class="dre">
+        <div class="dre-row header"><span class="dre-label bold">Linha</span><span class="dre-suno">Suno</span><span class="dre-mine">Cenário</span></div>
+        <div class="dre-row"><span class="dre-label">Receita líquida</span><span class="dre-suno">21,42</span><span class="dre-mine" id="kd-rec">—</span></div>
+        <div class="dre-row"><span class="dre-label">(-) Custos caixa</span><span class="dre-suno">(13,23)</span><span class="dre-mine" id="kd-custo">—</span></div>
+        <div class="dre-row"><span class="dre-label">(-) CapEx manutenção</span><span class="dre-suno">(2,50)</span><span class="dre-mine" id="kd-capex">—</span></div>
+        <div class="dre-row"><span class="dre-label bold">EBIT</span><span class="dre-suno">5,70</span><span class="dre-mine" id="kd-ebit">—</span></div>
+        <div class="dre-row"><span class="dre-label">(-) Res. financeiro</span><span class="dre-suno">(1,10)</span><span class="dre-mine" id="kd-fin">—</span></div>
+        <div class="dre-row"><span class="dre-label">(-) IR 12%</span><span class="dre-suno">(0,55)</span><span class="dre-mine" id="kd-ir">—</span></div>
+        <div class="dre-row"><span class="dre-label">(-) Não controladores 10%</span><span class="dre-suno">(0,41)</span><span class="dre-mine" id="kd-nc">—</span></div>
+        <div class="dre-row total"><span class="dre-label bold">FCL acionistas</span><span class="dre-suno">3,64</span><span class="dre-mine" id="kd-fca">—</span></div>
+      </div>
+      <div class="result-grid" style="margin-top:1.2rem">
+        <div class="rcard"><div class="rcard-label">Receita líquida</div><div class="rcard-value" id="km-rec">—</div><div class="rcard-sub">Suno: R$ 21,4 bi</div></div>
+        <div class="rcard"><div class="rcard-label">EBIT</div><div class="rcard-value" id="km-ebit">—</div><div class="rcard-sub">Suno: R$ 5,7 bi</div></div>
+        <div class="rcard"><div class="rcard-label">FCL acionistas</div><div class="rcard-value" id="km-fca">—</div><div class="rcard-sub">Suno: R$ 3,64 bi</div></div>
+        <div class="rcard"><div class="rcard-label">Valor justo total</div><div class="rcard-value" id="km-vj">—</div><div class="rcard-sub">Suno: R$ 36,4 bi</div></div>
+        <div class="rcard"><div class="rcard-label">Preço justo/ação</div><div class="rcard-value" id="km-pa">—</div><div class="rcard-sub">Suno: R$ 5,94</div></div>
+        <div class="rcard"><div class="rcard-label">Upside / downside</div><div class="rcard-value" id="km-upside">—</div><div class="rcard-sub" id="km-upside-sub">vs cotação —</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-wrap">
+    <div class="chart-title">comparativo preço justo × cotação atual</div>
+    <div style="position:relative;height:175px"><canvas id="chart-klbn"></canvas></div>
+    <div class="legend">
+      <div class="leg-item"><div class="leg-dot" style="background:#4a8ef5"></div>Suno (base)</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#e05252"></div>Seu cenário</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#2eca8a"></div>Cotação atual</div>
+    </div>
+  </div>
+
+  <div id="k-verdict" class="verdict green"></div>
+  <div class="note">Volumes (mil t): fibra curta 1.107 | fibra longa+fluff 437 | papel cartão 836 | papel kraft 590 | papelão ondulado 983 | sacos 149. Cálculo: valor justo (R$MM) ÷ 6.240 (MM ações) = R$/ação.</div>
+</div>
+
+<!-- ══════════ PRIO3 ══════════ -->
+<div id="panel-prio3" class="panel">
+
+  <!-- Cotação ao vivo -->
+  <div class="quote-bar">
+    <div class="quote-pill">
+      <span class="quote-ticker">PRIO3</span>
+      <span class="quote-price" id="p-quote-price">—</span>
+      <span class="quote-chg" id="p-quote-chg"></span>
+      <span class="quote-time" id="p-quote-time"></span>
+    </div>
+    <div class="quote-status"><span class="dot-load" id="p-dot"></span><span id="p-quote-status">buscando cotação…</span></div>
+  </div>
+
+  <div class="stock-header">
+    <div>
+      <div class="stock-badge">PRIO3</div>
+      <div class="stock-name">PRIO</div>
+      <div class="stock-desc">Modelo FCL normalizado em "modo manutenção": produção constante até depleção das reservas 2P. Driver central: preço do Brent. Campos: Frade, Polvo+TBMT, Albacora Leste, Wahoo e Peregrino.</div>
+    </div>
+    <div class="stock-meta">
+      <div class="meta-item"><div class="meta-label">Preço justo Suno</div><div class="meta-value neutral">R$ 62,75</div></div>
+      <div class="meta-item"><div class="meta-label">Preço-teto</div><div class="meta-value">R$ 62,75</div></div>
+      <div class="meta-item"><div class="meta-label">Ações</div><div class="meta-value">810 mi</div></div>
+    </div>
+  </div>
+
+  <!-- Action bar -->
+  <div class="action-bar">
+    <div class="action-bar-left">
+      <span style="font-size:.78rem;color:var(--text2)">Comparando com cotação: <strong id="p-ref-label" style="color:var(--gold)">R$ —</strong></span>
+    </div>
+    <button class="btn-reset" onclick="resetPrio()">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 8a6 6 0 1 0 1.5-3.9"/><polyline points="2,4 2,8 6,8"/></svg>
+      Resetar para premissas Suno
+    </button>
+  </div>
+
+  <div class="grid-2">
+    <!-- COLUNA ESQUERDA: Sliders -->
+    <div>
+      <div class="sec-title">macro — petróleo & câmbio</div>
+      <div class="sl-block">
+        <div class="sl-top"><span class="sl-label">Brent longo prazo (US$/bbl)</span><span class="sl-hint">Suno: 65</span></div>
+        <div class="sl-top"><input type="range" id="p-brent" min="45" max="95" step="1" value="65" oninput="calcPrio()"><span class="sl-val" id="po-brent">US$ 65</span></div>
+      </div>
+      <div class="sl-block">
+        <div class="sl-top"><span class="sl-label">Câmbio R$/US$</span><span class="sl-hint">Suno: 5,50</span></div>
+        <div class="sl-top"><input type="range" id="p-fx" min="4.5" max="7.5" step="0.05" value="5.50" oninput="calcPrio()"><span class="sl-val" id="po-fx">R$ 5,50</span></div>
+      </div>
+      <div class="sl-block">
+        <div class="sl-top"><span class="sl-label">Deságio Peregrino (US$/bbl)</span><span class="sl-hint">Suno: 10</span></div>
+        <div class="sl-top"><input type="range" id="p-desag" min="6" max="16" step="0.5" value="10" oninput="calcPrio()"><span class="sl-val" id="po-desag">US$ 10</span></div>
+      </div>
+
+      <div class="sec-title">produção (kbbl/d)</div>
+      <div class="sl-block">
+        <div class="sl-top"><span class="sl-label">Frade (kbbl/d)</span><span class="sl-hint">Suno: 25,5</span></div>
+        <div class="sl-top"><input type="range" id="p-frade" min="15" max="40" step="0.5" value="25.5" oninput="calcPrio()"><span class="sl-val" id="po-frade">25,5</span></div>
+      </div>
+      <div class="sl-block">
+        <div class="sl-top"><span class="sl-label">Polvo+TBMT (kbbl/d)</span><span class="sl-hint">Suno: 13,5</span></div>
+        <div class="sl-top"><input type="range" id="p-polvo" min="8" max="22" step="0.5" value="13.5" oninput="calcPrio()"><span class="sl-val" id="po-polvo">13,5</span></div>
+      </div>
+      <div class="sl-block">
+        <div class="sl-top"><span class="sl-label">Albacora Leste (kbbl/d)</span><span class="sl-hint">Suno: 28,5</span></div>
+        <div class="sl-top"><input type="range" id="p-alba" min="15" max="50" step="0.5" value="28.5" oninput="calcPrio()"><span class="sl-val" id="po-alba">28,5</span></div>
+      </div>
+      <div class="sl-block">
+        <div class="sl-top"><span class="sl-label">Wahoo (kbbl/d)</span><span class="sl-hint">Suno: 30</span></div>
+        <div class="sl-top"><input type="range" id="p-wahoo" min="10" max="45" step="0.5" value="30" oninput="calcPrio()"><span class="sl-val" id="po-wahoo">30,0</span></div>
+      </div>
+      <div class="sl-block">
+        <div class="sl-top"><span class="sl-label">Peregrino (kbbl/d)</span><span class="sl-hint">Suno: 39</span></div>
+        <div class="sl-top"><input type="range" id="p-pereg" min="20" max="60" step="0.5" value="39" oninput="calcPrio()"><span class="sl-val" id="po-pereg">39,0</span></div>
+      </div>
+
+      <div class="sec-title">custos & finanças</div>
+      <div class="sl-block">
+        <div class="sl-top"><span class="sl-label">Lifting cost ex-D&A (US$/bbl)</span><span class="sl-hint">Suno: 12,5</span></div>
+        <div class="sl-top"><input type="range" id="p-lift" min="8" max="20" step="0.5" value="12.5" oninput="calcPrio()"><span class="sl-val" id="po-lift">US$ 12,5</span></div>
+      </div>
+      <div class="sl-block">
+        <div class="sl-top"><span class="sl-label">Taxa de desconto real (%)</span><span class="sl-hint">Suno: 10%</span></div>
+        <div class="sl-top"><input type="range" id="p-disc" min="7" max="15" step="0.5" value="10" oninput="calcPrio()"><span class="sl-val" id="po-disc">10,0%</span></div>
+      </div>
+    </div>
+
+    <!-- COLUNA DIREITA: DRE + Resultados -->
+    <div>
+      <div class="sec-title">demonstrativo normalizado (US$ MM)</div>
+      <div class="dre">
+        <div class="dre-row header"><span class="dre-label bold">Linha</span><span class="dre-suno">Suno</span><span class="dre-mine">Cenário</span></div>
+        <div class="dre-row"><span class="dre-label">Receita líquida</span><span class="dre-suno">4.142</span><span class="dre-mine" id="pd-rec">—</span></div>
+        <div class="dre-row"><span class="dre-label">(-) Lifting cost</span><span class="dre-suno">(875)</span><span class="dre-mine" id="pd-lift">—</span></div>
+        <div class="dre-row"><span class="dre-label">(-) Royalties</span><span class="dre-suno">(472)</span><span class="dre-mine" id="pd-roy">—</span></div>
+        <div class="dre-row"><span class="dre-label">(-) CapEx manutenção</span><span class="dre-suno">(534)</span><span class="dre-mine" id="pd-capex">—</span></div>
+        <div class="dre-row"><span class="dre-label">(-) Desp. operacionais</span><span class="dre-suno">(498)</span><span class="dre-mine" id="pd-opex">—</span></div>
+        <div class="dre-row"><span class="dre-label bold">EBIT</span><span class="dre-suno">1.764</span><span class="dre-mine" id="pd-ebit">—</span></div>
+        <div class="dre-row"><span class="dre-label">(-) Resultado financeiro</span><span class="dre-suno">(360)</span><span class="dre-mine" id="pd-fin">—</span></div>
+        <div class="dre-row"><span class="dre-label">(-) IR/CSLL 20%</span><span class="dre-suno">(281)</span><span class="dre-mine" id="pd-ir">—</span></div>
+        <div class="dre-row total"><span class="dre-label bold">FCL normalizado</span><span class="dre-suno">1.123</span><span class="dre-mine" id="pd-fcl">—</span></div>
+      </div>
+
+      <div class="result-grid" style="margin-top:1.2rem">
+        <div class="rcard"><div class="rcard-label">Receita líquida</div><div class="rcard-value" id="pm-rec">—</div><div class="rcard-sub">Suno: US$ 4,1 bi</div></div>
+        <div class="rcard"><div class="rcard-label">EBIT</div><div class="rcard-value" id="pm-ebit">—</div><div class="rcard-sub">Suno: US$ 1,8 bi</div></div>
+        <div class="rcard"><div class="rcard-label">FCL normalizado</div><div class="rcard-value" id="pm-fcl">—</div><div class="rcard-sub">Suno: US$ 1,1 bi</div></div>
+        <div class="rcard"><div class="rcard-label">Valor justo total</div><div class="rcard-value" id="pm-vj">—</div><div class="rcard-sub">Suno: R$ 50,8 bi</div></div>
+        <div class="rcard"><div class="rcard-label">Preço justo/ação</div><div class="rcard-value" id="pm-pa">—</div><div class="rcard-sub">Suno: R$ 62,75</div></div>
+        <div class="rcard"><div class="rcard-label">Upside / downside</div><div class="rcard-value" id="pm-upside">—</div><div class="rcard-sub" id="pm-upside-sub">vs cotação —</div></div>
+      </div>
+
+      <!-- Tabela de sensibilidade Brent -->
+      <div class="sec-title" style="margin-top:1.4rem">sensibilidade ao brent (premissas fixas)</div>
+      <div class="dre">
+        <div class="dre-row header">
+          <span class="dre-label bold">Brent (US$)</span>
+          <span class="dre-suno">VJ/ação</span>
+          <span class="dre-mine">Margem seg.</span>
+        </div>
+        <div class="dre-row" id="sens-55"><span class="dre-label">US$ 55</span><span class="dre-suno" style="color:var(--red)">R$ 36,87</span><span class="dre-mine" style="color:var(--red)">-8,5%</span></div>
+        <div class="dre-row" id="sens-60"><span class="dre-label">US$ 60</span><span class="dre-suno" style="color:var(--gold)">R$ 50,15</span><span class="dre-mine" style="color:var(--gold)">+24,4%</span></div>
+        <div class="dre-row" id="sens-65" style="background:rgba(212,168,67,.07)"><span class="dre-label" style="color:var(--gold);font-weight:500">US$ 65 ★</span><span class="dre-suno" style="color:var(--gold)">R$ 62,75</span><span class="dre-mine" style="color:var(--green)">+55,7%</span></div>
+        <div class="dre-row" id="sens-70"><span class="dre-label">US$ 70</span><span class="dre-suno" style="color:var(--green)">R$ 76,72</span><span class="dre-mine" style="color:var(--green)">+90,4%</span></div>
+        <div class="dre-row" id="sens-75"><span class="dre-label">US$ 75</span><span class="dre-suno" style="color:var(--green)">R$ 90,01</span><span class="dre-mine" style="color:var(--green)">+123,3%</span></div>
+        <div class="dre-row"><span class="dre-label">US$ 80</span><span class="dre-suno" style="color:var(--green)">R$ 103,29</span><span class="dre-mine" style="color:var(--green)">+156,3%</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-wrap">
+    <div class="chart-title">comparativo preço justo × cotação atual</div>
+    <div style="position:relative;height:175px"><canvas id="chart-prio"></canvas></div>
+    <div class="legend">
+      <div class="leg-item"><div class="leg-dot" style="background:#4a8ef5"></div>Suno (Brent US$65)</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#e05252"></div>Seu cenário</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#2eca8a"></div>Cotação atual</div>
+    </div>
+  </div>
+
+  <div id="p-verdict" class="verdict green"></div>
+  <div class="note">Modelo: FCL normalizado (US$MM) × câmbio ÷ taxa desconto real ÷ 810,25 mi ações. Campos operados: Frade, Polvo+TBMT, Albacora Leste, Wahoo e Peregrino (100%). Royalties: 9,4% campos legados | 13% Peregrino. IR efetivo: 20%. Custo dívida: 6,35% a.a. USD. Fonte: Suno Research 26/05/2026.</div>
+</div>
+
+<!-- ══════════ GMAT3 ══════════ -->
+<div id="panel-gmat3" class="panel">
+
+  <div class="quote-bar">
+    <div class="quote-pill">
+      <span class="quote-ticker">GMAT3</span>
+      <span class="quote-price" id="g-quote-price">—</span>
+      <span class="quote-chg" id="g-quote-chg"></span>
+      <span class="quote-time" id="g-quote-time"></span>
+    </div>
+    <div class="quote-status"><span class="dot-load" id="g-dot"></span><span id="g-quote-status">buscando cotação…</span></div>
+  </div>
+
+  <div class="stock-header">
+    <div>
+      <div class="stock-badge">GMAT3</div>
+      <div class="stock-name">Grupo Mateus</div>
+      <div class="stock-desc">3º maior varejista alimentar do Brasil. Modelo DCF com crescimento explícito: projeção de FCFF por 10 anos + perpetuidade. Driver central: ritmo de expansão de lojas, margem EBIT e taxa de desconto.</div>
+    </div>
+    <div class="stock-meta">
+      <div class="meta-item"><div class="meta-label">Preço justo Suno</div><div class="meta-value neutral">R$ 7,63</div></div>
+      <div class="meta-item"><div class="meta-label">Preço-teto</div><div class="meta-value">R$ 6,10</div></div>
+      <div class="meta-item"><div class="meta-label">Ações</div><div class="meta-value">2,3 bi</div></div>
+    </div>
+  </div>
+
+  <div class="action-bar">
+    <div class="action-bar-left">
+      <span style="font-size:.78rem;color:var(--text2)">Comparando com cotação: <strong id="g-ref-label" style="color:var(--gold)">R$ —</strong></span>
+    </div>
+    <button class="btn-reset" onclick="resetGmat()">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 8a6 6 0 1 0 1.5-3.9"/><polyline points="2,4 2,8 6,8"/></svg>
+      Resetar para premissas Suno
+    </button>
+  </div>
+
+  <div class="grid-2">
+    <!-- ESQUERDA: Sliders -->
+    <div>
+      <div class="sec-title">crescimento & operação</div>
+      <div class="sl-block">
+        <div class="sl-top"><span class="sl-label">Receita líquida base 2025 (R$ bi)</span><span class="sl-hint">Suno: 38,4</span></div>
+        <div class="sl-top"><input type="range" id="g-rec" min="32" max="46" step="0.1" value="38.4" oninput="calcGmat()"><span class="sl-val" id="go-rec">R$ 38,4 bi</span></div>
+      </div>
+      <div class="sl-block">
+        <div class="sl-top"><span class="sl-label">Crescimento SSS real (% a.a.)</span><span class="sl-hint">Suno: 3%</span></div>
+        <div class="sl-top"><input type="range" id="g-sss" min="0" max="8" step="0.5" value="3" oninput="calcGmat()"><span class="sl-val" id="go-sss">3,0%</span></div>
+      </div>
+      <div class="sl-block">
+        <div class="sl-top"><span class="sl-label">Novas lojas por ano</span><span class="sl-hint">Suno: 25</span></div>
+        <div class="sl-top"><input type="range" id="g-lojas" min="10" max="40" step="1" value="25" oninput="calcGmat()"><span class="sl-val" id="go-lojas">25 lojas</span></div>
+      </div>
+      <div class="sl-block">
+        <div class="sl-top"><span class="sl-label">Receita média por loja nova (R$ MM)</span><span class="sl-hint">Suno: 80</span></div>
+        <div class="sl-top"><input type="range" id="g-recloja" min="40" max="140" step="5" value="80" oninput="calcGmat()"><span class="sl-val" id="go-recloja">R$ 80 MM</span></div>
+      </div>
+
+      <div class="sec-title">margens & custos</div>
+      <div class="sl-block">
+        <div class="sl-top"><span class="sl-label">Margem EBIT (%)</span><span class="sl-hint">Suno: 6,5%</span></div>
+        <div class="sl-top"><input type="range" id="g-ebit" min="3" max="10" step="0.25" value="6.5" oninput="calcGmat()"><span class="sl-val" id="go-ebit">6,5%</span></div>
+      </div>
+      <div class="sl-block">
+        <div class="sl-top"><span class="sl-label">CapEx anual 2026 (R$ bi)</span><span class="sl-hint">Suno: 1,0</span></div>
+        <div class="sl-top"><input type="range" id="g-capex" min="0.5" max="2.5" step="0.1" value="1.0" oninput="calcGmat()"><span class="sl-val" id="go-capex">R$ 1,0 bi</span></div>
+      </div>
+      <div class="sl-block">
+        <div class="sl-top"><span class="sl-label">Capital de giro (% receita)</span><span class="sl-hint">Suno: 14%</span></div>
+        <div class="sl-top"><input type="range" id="g-giro" min="8" max="20" step="0.5" value="14" oninput="calcGmat()"><span class="sl-val" id="go-giro">14,0%</span></div>
+      </div>
+
+      <div class="sec-title">desconto & perpetuidade</div>
+      <div class="sl-block">
+        <div class="sl-top"><span class="sl-label">Taxa de desconto real (%)</span><span class="sl-hint">Suno: 10%</span></div>
+        <div class="sl-top"><input type="range" id="g-disc" min="7" max="15" step="0.5" value="10" oninput="calcGmat()"><span class="sl-val" id="go-disc">10,0%</span></div>
+      </div>
+      <div class="sl-block">
+        <div class="sl-top"><span class="sl-label">Crescimento na perpetuidade (%)</span><span class="sl-hint">Suno: 2,5%</span></div>
+        <div class="sl-top"><input type="range" id="g-perp" min="0" max="5" step="0.25" value="2.5" oninput="calcGmat()"><span class="sl-val" id="go-perp">2,5%</span></div>
+      </div>
+    </div>
+
+    <!-- DIREITA: DRE projetado + resultados -->
+    <div>
+      <div class="sec-title">projeção ano 1 — demonstrativo (R$ MM)</div>
+      <div class="dre">
+        <div class="dre-row header"><span class="dre-label bold">Linha</span><span class="dre-suno">Suno</span><span class="dre-mine">Cenário</span></div>
+        <div class="dre-row"><span class="dre-label">Receita líquida</span><span class="dre-suno">42.100</span><span class="dre-mine" id="gd-rec">—</span></div>
+        <div class="dre-row"><span class="dre-label">EBIT (margem)</span><span class="dre-suno">2.737</span><span class="dre-mine" id="gd-ebit">—</span></div>
+        <div class="dre-row"><span class="dre-label">(-) IR 15% → NOPLAT</span><span class="dre-suno">2.326</span><span class="dre-mine" id="gd-noplat">—</span></div>
+        <div class="dre-row"><span class="dre-label">(-) CapEx</span><span class="dre-suno">(1.000)</span><span class="dre-mine" id="gd-capex">—</span></div>
+        <div class="dre-row"><span class="dre-label">(-) Δ Capital de giro</span><span class="dre-suno">(518)</span><span class="dre-mine" id="gd-giro">—</span></div>
+        <div class="dre-row total"><span class="dre-label bold">FCFF ano 1</span><span class="dre-suno">808</span><span class="dre-mine" id="gd-fcff">—</span></div>
+      </div>
+
+      <div class="result-grid" style="margin-top:1.2rem">
+        <div class="rcard"><div class="rcard-label">Receita projetada</div><div class="rcard-value" id="gm-rec">—</div><div class="rcard-sub">Suno ano 1: R$ 42,1 bi</div></div>
+        <div class="rcard"><div class="rcard-label">NOPLAT ano 1</div><div class="rcard-value" id="gm-noplat">—</div><div class="rcard-sub">Suno: R$ 2,3 bi</div></div>
+        <div class="rcard"><div class="rcard-label">VP fluxos explícitos</div><div class="rcard-value" id="gm-vp">—</div><div class="rcard-sub">10 anos descontados</div></div>
+        <div class="rcard"><div class="rcard-label">VP perpetuidade</div><div class="rcard-value" id="gm-vperp">—</div><div class="rcard-sub">Gordon growth model</div></div>
+        <div class="rcard"><div class="rcard-label">Preço justo/ação</div><div class="rcard-value" id="gm-pa">—</div><div class="rcard-sub">Suno: R$ 7,63</div></div>
+        <div class="rcard"><div class="rcard-label">Upside / downside</div><div class="rcard-value" id="gm-upside">—</div><div class="rcard-sub" id="gm-upside-sub">vs cotação —</div></div>
+      </div>
+
+      <!-- Tabela fluxos projetados -->
+      <div class="sec-title" style="margin-top:1.4rem">fluxos projetados (R$ MM)</div>
+      <div class="dre" id="g-fcff-table">
+        <div class="dre-row header">
+          <span class="dre-label bold">Ano</span>
+          <span class="dre-suno">Receita</span>
+          <span class="dre-mine">FCFF</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-wrap">
+    <div class="chart-title">preço justo × preço-teto × cotação atual</div>
+    <div style="position:relative;height:175px"><canvas id="chart-gmat"></canvas></div>
+    <div class="legend">
+      <div class="leg-item"><div class="leg-dot" style="background:#4a8ef5"></div>Suno (valor justo)</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#d4a843"></div>Preço-teto Suno</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#e05252"></div>Seu cenário</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#2eca8a"></div>Cotação atual</div>
+    </div>
+  </div>
+
+  <div id="g-verdict" class="verdict green"></div>
+  <div class="note">Modelo: DCF FCFF — 10 anos explícitos + perpetuidade (Gordon). IR: 15% até 2030, 34% na perpetuidade. CapEx reajustado por inflação implícita. 2,3 bi ações. Fonte: Suno Research 25/05/2026.</div>
+</div>
+
+</div><!-- /main -->
+
+<script>
+// ═══════════════════════════════════════════════
+// COTAÇÕES AO VIVO
+// ═══════════════════════════════════════════════
+let liveQuotes = { VAMO3: null, KLBN4: null, PRIO3: null, GMAT3: null };
+
+async function fetchQuote(ticker) {
+  // 1ª opção: Yahoo Finance direto (sem proxy, sem token, funciona para B3)
+  try {
+    const url = `https://query1.finance.yahoo.com/v8/finance/chart/${ticker}.SA?interval=1d&range=1d`;
+    const r = await fetch(url, { signal: AbortSignal.timeout(5000) });
+    if (r.ok) {
+      const d = await r.json();
+      const meta = d?.chart?.result?.[0]?.meta;
+      if (meta?.regularMarketPrice) return {
+        price: meta.regularMarketPrice,
+        chg: meta.regularMarketChangePercent ?? null,
+        time: meta.regularMarketTime ?? null,
+        logo: null
+      };
+    }
+  } catch(_) {}
+
+  // 2ª opção: Yahoo Finance via proxy allorigins (fallback CORS)
+  try {
+    const yUrl = `https://query2.finance.yahoo.com/v8/finance/chart/${ticker}.SA?interval=1d&range=1d`;
+    const proxy = `https://api.allorigins.win/get?url=${encodeURIComponent(yUrl)}`;
+    const r = await fetch(proxy, { signal: AbortSignal.timeout(7000) });
+    if (r.ok) {
+      const outer = await r.json();
+      const d = JSON.parse(outer.contents);
+      const meta = d?.chart?.result?.[0]?.meta;
+      if (meta?.regularMarketPrice) return {
+        price: meta.regularMarketPrice,
+        chg: meta.regularMarketChangePercent ?? null,
+        time: meta.regularMarketTime ?? null,
+        logo: null
+      };
+    }
+  } catch(_) {}
+
+  return null;
+}
+
+function setQuoteUI(ticker, data) {
+  const isV = ticker === 'VAMO3';
+  const isK = ticker === 'KLBN4';
+  const isP = ticker === 'PRIO3';
+  const isG = ticker === 'GMAT3';
+  const priceEl  = document.getElementById(isV?'v-quote-price' :isK?'k-quote-price' :isP?'p-quote-price' :'g-quote-price');
+  const chgEl    = document.getElementById(isV?'v-quote-chg'   :isK?'k-quote-chg'   :isP?'p-quote-chg'   :'g-quote-chg');
+  const timeEl   = document.getElementById(isV?'v-quote-time'  :isK?'k-quote-time'  :isP?'p-quote-time'  :'g-quote-time');
+  const statusEl = document.getElementById(isV?'v-quote-status':isK?'k-quote-status':isP?'p-quote-status':'g-quote-status');
+  const dotEl    = document.getElementById(isV?'v-dot'         :isK?'k-dot'         :isP?'p-dot'         :'g-dot');
+  const homeEl   = document.getElementById(isV?'home-vamo-price':isK?'home-klbn-price':isP?'home-prio-price':'home-gmat-price');
+  const refEl    = document.getElementById(isV?'v-ref-label'   :isK?'k-ref-label'   :isP?'p-ref-label'   :'g-ref-label');
+
+  if (!data) {
+    priceEl.textContent  = 'indisponível';
+    statusEl.textContent = 'sem conexão — usando fallback';
+    dotEl.className = 'dot-err';
+    if (homeEl) homeEl.textContent = '—';
+    return;
+  }
+
+  liveQuotes[ticker] = data.price;
+  priceEl.textContent = 'R$ ' + data.price.toFixed(2);
+
+  if (data.chg !== null && data.chg !== undefined) {
+    const s = data.chg >= 0 ? '+' : '';
+    chgEl.textContent = s + data.chg.toFixed(2) + '%';
+    chgEl.className = 'quote-chg ' + (data.chg >= 0 ? 'up' : 'dn');
+  }
+
+  if (data.time) {
+    const d = new Date(data.time * 1000);
+    timeEl.textContent = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  }
+
+  statusEl.textContent = 'ao vivo · B3';
+  dotEl.className = 'dot-live';
+
+  if (homeEl) homeEl.textContent = 'R$ ' + data.price.toFixed(2);
+  if (refEl)  refEl.textContent  = 'R$ ' + data.price.toFixed(2);
+
+  // Recalcula com nova cotação
+  if (isV) calcVamo(); else if (isK) calcKlbn(); else if (isP) calcPrio(); else calcGmat();
+}
+
+async function loadAllQuotes() {
+  const [v, k, p, g] = await Promise.all([fetchQuote('VAMO3'), fetchQuote('KLBN4'), fetchQuote('PRIO3'), fetchQuote('GMAT3')]);
+  setQuoteUI('VAMO3', v);
+  setQuoteUI('KLBN4', k);
+  setQuoteUI('PRIO3', p);
+  setQuoteUI('GMAT3', g);
+}
+
+// Atualiza a cada 60s
+loadAllQuotes();
+setInterval(loadAllQuotes, 60000);
+
+// ═══════════════════════════════════════════════
+// NAV
+// ═══════════════════════════════════════════════
+function showPanel(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  const map = { home: 'Início', vamo3: 'VAMO3', klbn4: 'KLBN4', prio3: 'PRIO3', gmat3: 'GMAT3' };
+  document.querySelectorAll('.nav-tab').forEach(t => {
+    t.classList.toggle('active', t.textContent.trim() === map[id]);
+  });
+}
+
+// ═══════════════════════════════════════════════
+// VAMO3 — PREMISSAS SUNO
+// ═══════════════════════════════════════════════
+const VAMO_SUNO = { imob: 17.1, util: 95, yield: 2.50, cdi: 12, mult: 15 };
+
+function resetVamo() {
+  document.getElementById('v-imob').value  = VAMO_SUNO.imob;
+  document.getElementById('v-util').value  = VAMO_SUNO.util;
+  document.getElementById('v-yield').value = VAMO_SUNO.yield;
+  document.getElementById('v-cdi').value   = VAMO_SUNO.cdi;
+  document.getElementById('v-mult').value  = VAMO_SUNO.mult;
+  calcVamo();
+  // Flash visual no botão
+  const btn = document.querySelector('#panel-vamo3 .btn-reset');
+  btn.style.borderColor = 'var(--green)';
+  btn.style.color = 'var(--green)';
+  setTimeout(() => { btn.style.borderColor=''; btn.style.color=''; }, 800);
+}
+
+const V_ACOES  = 1.1;
+const V_DIVIDA = 11.96;
+const V_CAIXA  = 2.8;
+let vamoChart  = null;
+
+function calcVamo() {
+  const imob  = +document.getElementById('v-imob').value;
+  const util  = +document.getElementById('v-util').value / 100;
+  const yld   = +document.getElementById('v-yield').value / 100;
+  const cdi   = +document.getElementById('v-cdi').value / 100;
+  const mult  = +document.getElementById('v-mult').value;
+  const cotacao = liveQuotes.VAMO3 || 3.60;
+
+  document.getElementById('vo-imob').textContent  = imob;
+  document.getElementById('vo-util').textContent  = (util*100).toFixed(0)+'%';
+  document.getElementById('vo-yield').textContent = (yld*100).toFixed(2)+'%';
+  document.getElementById('vo-cdi').textContent   = (cdi*100).toFixed(1)+'%';
+  document.getElementById('vo-mult').textContent  = mult+'x';
+
+  const recBruta = imob * util * yld * 12;
+  const ded      = recBruta * 0.10;
+  const rl       = recBruta - ded;
+  const ebitda   = rl * 0.89;
+  const dep      = imob * 0.05;
+  const ebit     = ebitda - dep;
+  const despFin  = V_DIVIDA * (cdi + 0.025) - V_CAIXA * cdi;
+  const ebt      = ebit - despFin;
+  const ir       = Math.max(0, ebt * 0.22);
+  const lucro    = ebt - ir;
+
+  const f2 = v => v.toFixed(2);
+  document.getElementById('vd-rec').textContent    = f2(recBruta);
+  document.getElementById('vd-ded').textContent    = '('+f2(ded)+')';
+  document.getElementById('vd-rl').textContent     = f2(rl);
+  document.getElementById('vd-ebitda').textContent = f2(ebitda);
+  document.getElementById('vd-dep').textContent    = '('+f2(dep)+')';
+  document.getElementById('vd-ebit').textContent   = f2(ebit);
+  document.getElementById('vd-fin').textContent    = '('+f2(despFin)+')';
+  document.getElementById('vd-ir').textContent     = '('+f2(ir)+')';
+  document.getElementById('vd-lucro').textContent  = f2(lucro);
+
+  const vjTotal  = lucro * mult;
+  const preco    = vjTotal / V_ACOES;
+  const teto     = preco * 0.80;
+  const upside   = ((preco / cotacao) - 1) * 100;
+
+  const lc = lucro >= 0.5 ? 'var(--green)' : lucro >= 0 ? 'var(--gold)' : 'var(--red)';
+  document.getElementById('vd-lucro').style.color = lc;
+  document.getElementById('vm-lucro').textContent = 'R$ '+f2(lucro)+' bi'; document.getElementById('vm-lucro').style.color=lc;
+  document.getElementById('vm-vj').textContent    = 'R$ '+f2(vjTotal)+' bi';
+  document.getElementById('vm-pa').textContent    = 'R$ '+f2(preco);
+  document.getElementById('vm-pa').style.color    = preco > cotacao ? 'var(--green)' : 'var(--red)';
+  document.getElementById('vm-pt').textContent    = 'R$ '+f2(teto);
+  document.getElementById('vm-mult').textContent  = mult+'x';
+  document.getElementById('vm-upside').textContent= (upside>=0?'+':'')+upside.toFixed(0)+'%';
+  document.getElementById('vm-upside').style.color= upside>=0 ? 'var(--green)' : 'var(--red)';
+  document.getElementById('vm-upside-sub').textContent = 'vs R$ '+cotacao.toFixed(2);
+
+  const vd = document.getElementById('v-verdict');
+  let cls, tx;
+  if (preco > cotacao * 1.5) {
+    cls='green'; tx='<strong>Tese mantida:</strong> preço justo de R$'+f2(preco)+' representa upside de '+upside.toFixed(0)+'% sobre R$'+cotacao.toFixed(2)+'. A realização da tese depende principalmente da queda do CDI para liberar a alavancagem operacional.';
+  } else if (preco > cotacao) {
+    cls='yellow'; tx='<strong>Assimetria estreita:</strong> upside de '+upside.toFixed(0)+'% (R$'+f2(preco)+'). Qualquer alta adicional do CDI ou queda na utilização comprime o lucro rapidamente.';
+  } else {
+    cls='red'; tx='<strong>Cenário adverso:</strong> preço justo de R$'+f2(preco)+' abaixo da cotação de R$'+cotacao.toFixed(2)+'. Tese precisa de queda de CDI ou melhora de yield para se sustentar.';
+  }
+  vd.className='verdict '+cls; vd.innerHTML=tx;
+
+  // Chart
+  const d = { labels:['Suno','Cenário','Cotação'], datasets:[{ data:[13.60,Math.max(preco,0),cotacao], backgroundColor:['#4a8ef5','#e05252','#2eca8a'], borderRadius:4 }] };
+  if (vamoChart) { vamoChart.data.datasets[0].data=d.datasets[0].data; vamoChart.update(); return; }
+  vamoChart = new Chart(document.getElementById('chart-vamo'), {
+    type:'bar', data:d,
+    options:{ responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>'R$ '+c.parsed.y.toFixed(2)}}},
+      scales:{
+        y:{beginAtZero:true,ticks:{callback:v=>'R$'+v.toFixed(0),font:{size:11},color:'#8b8fa8'},grid:{color:'#2a2d35'}},
+        x:{ticks:{font:{size:11},color:'#8b8fa8'},grid:{display:false}}
+      }
+    }
+  });
+}
+
+// ═══════════════════════════════════════════════
+// KLBN4 — PREMISSAS SUNO
+// ═══════════════════════════════════════════════
+const KLBN_SUNO = { fc:615, fl:1006, pc:1105, pk:811, po:6261, si:9363, fx:5.50, custo:3225, capex:2.5, fin:1.097, disc:10 };
+
+function resetKlbn() {
+  document.getElementById('k-fc').value    = KLBN_SUNO.fc;
+  document.getElementById('k-fl').value    = KLBN_SUNO.fl;
+  document.getElementById('k-pc').value    = KLBN_SUNO.pc;
+  document.getElementById('k-pk').value    = KLBN_SUNO.pk;
+  document.getElementById('k-po').value    = KLBN_SUNO.po;
+  document.getElementById('k-si').value    = KLBN_SUNO.si;
+  document.getElementById('k-fx').value    = KLBN_SUNO.fx;
+  document.getElementById('k-custo').value = KLBN_SUNO.custo;
+  document.getElementById('k-capex').value = KLBN_SUNO.capex;
+  document.getElementById('k-fin').value   = KLBN_SUNO.fin;
+  document.getElementById('k-disc').value  = KLBN_SUNO.disc;
+  calcKlbn();
+  const btn = document.querySelector('#panel-klbn4 .btn-reset');
+  btn.style.borderColor = 'var(--green)';
+  btn.style.color = 'var(--green)';
+  setTimeout(() => { btn.style.borderColor=''; btn.style.color=''; }, 800);
+}
+
+const K_VOL     = {fc:1107.3,fl:436.6,pc:835.8,pk:590.1,po:982.8,si:148.5};
+const K_VOL_TOT = Object.values(K_VOL).reduce((a,b)=>a+b,0);
+const K_ACOES   = 6240;
+let klbnChart   = null;
+
+function calcKlbn() {
+  const fc    = +document.getElementById('k-fc').value;
+  const fl    = +document.getElementById('k-fl').value;
+  const pc    = +document.getElementById('k-pc').value;
+  const pk    = +document.getElementById('k-pk').value;
+  const po    = +document.getElementById('k-po').value;
+  const si    = +document.getElementById('k-si').value;
+  const fx    = +document.getElementById('k-fx').value;
+  const custo = +document.getElementById('k-custo').value;
+  const capex = +document.getElementById('k-capex').value;
+  const fin   = +document.getElementById('k-fin').value;
+  const disc  = +document.getElementById('k-disc').value / 100;
+  const cotacao = liveQuotes.KLBN4 || 3.90;
+
+  document.getElementById('ko-fc').textContent    = 'US$ '+fc;
+  document.getElementById('ko-fl').textContent    = 'US$ '+fl;
+  document.getElementById('ko-pc').textContent    = 'US$ '+pc;
+  document.getElementById('ko-pk').textContent    = 'US$ '+pk;
+  document.getElementById('ko-po').textContent    = 'R$ '+po.toLocaleString('pt-BR');
+  document.getElementById('ko-si').textContent    = 'R$ '+si.toLocaleString('pt-BR');
+  document.getElementById('ko-fx').textContent    = 'R$ '+fx.toFixed(2);
+  document.getElementById('ko-custo').textContent = 'R$ '+custo.toLocaleString('pt-BR');
+  document.getElementById('ko-capex').textContent = 'R$ '+capex.toFixed(1)+' bi';
+  document.getElementById('ko-fin').textContent   = 'R$ '+fin.toFixed(1)+' bi';
+  document.getElementById('ko-disc').textContent  = (+document.getElementById('k-disc').value).toFixed(1)+'%';
+
+  // Receita em R$ MM: vol(mil t) × preço(R$/t) / 1000 = R$ MM
+  const recMM   = K_VOL.fc*fc*fx/1000 + K_VOL.fl*fl*fx/1000 + K_VOL.pc*pc*fx/1000 + K_VOL.pk*pk*fx/1000 + K_VOL.po*po/1000 + K_VOL.si*si/1000;
+  const custoMM = custo * K_VOL_TOT / 1000;
+  const capexMM = capex * 1000;
+  const finMM   = fin   * 1000;
+  const ebitMM  = recMM - custoMM - capexMM;
+  const ebtMM   = ebitMM - finMM;
+  const irMM    = Math.max(0, ebtMM * 0.12);
+  const lucroMM = ebtMM - irMM;
+  const fcaMM   = lucroMM * 0.90;
+
+  // preçoAção = vjMM / K_ACOES  (ambos em mesma escala MM)
+  const vjMM      = fcaMM / disc;
+  const precoAcao = vjMM / K_ACOES;
+  const upside    = ((precoAcao / cotacao) - 1) * 100;
+
+  const f2 = v => v.toFixed(2);
+  document.getElementById('kd-rec').textContent   = f2(recMM/1000);
+  document.getElementById('kd-custo').textContent = '('+f2(custoMM/1000)+')';
+  document.getElementById('kd-capex').textContent = '('+f2(capexMM/1000)+')';
+  const ec = ebitMM/1000>4.5?'var(--green)':ebitMM/1000>2.5?'var(--gold)':'var(--red)';
+  document.getElementById('kd-ebit').textContent  = f2(ebitMM/1000); document.getElementById('kd-ebit').style.color=ec;
+  document.getElementById('kd-fin').textContent   = '('+f2(finMM/1000)+')';
+  document.getElementById('kd-ir').textContent    = '('+f2(irMM/1000)+')';
+  document.getElementById('kd-nc').textContent    = '('+f2(lucroMM*0.10/1000)+')';
+  document.getElementById('kd-fca').textContent   = f2(fcaMM/1000);
+
+  document.getElementById('km-rec').textContent   = 'R$ '+f2(recMM/1000)+' bi';
+  document.getElementById('km-ebit').textContent  = 'R$ '+f2(ebitMM/1000)+' bi'; document.getElementById('km-ebit').style.color=ec;
+  document.getElementById('km-fca').textContent   = 'R$ '+f2(fcaMM/1000)+' bi';
+  document.getElementById('km-vj').textContent    = 'R$ '+f2(vjMM/1000)+' bi';
+  document.getElementById('km-pa').textContent    = 'R$ '+f2(precoAcao);
+  document.getElementById('km-pa').style.color    = precoAcao>cotacao?'var(--green)':'var(--red)';
+  document.getElementById('km-upside').textContent= (upside>=0?'+':'')+upside.toFixed(0)+'%';
+  document.getElementById('km-upside').style.color= upside>=0?'var(--green)':'var(--red)';
+  document.getElementById('km-upside-sub').textContent = 'vs R$ '+cotacao.toFixed(2);
+
+  const kv=document.getElementById('k-verdict');
+  let cls,tx;
+  if (precoAcao >= cotacao*1.30) {
+    cls='green'; tx='<strong>Margem de segurança presente:</strong> preço justo de R$'+f2(precoAcao)+', upside de '+upside.toFixed(0)+'% sobre R$'+cotacao.toFixed(2)+'. Câmbio e fibra curta são os principais gatilhos de upside.';
+  } else if (precoAcao > cotacao) {
+    cls='yellow'; tx='<strong>Upside limitado:</strong> R$'+f2(precoAcao)+' ('+upside.toFixed(0)+'%). Apreciação do real ou queda de commodities elimina a margem rapidamente.';
+  } else {
+    cls='red'; tx='<strong>Cenário muito exigente:</strong> preço justo de R$'+f2(precoAcao)+' abaixo de R$'+cotacao.toFixed(2)+'. Teste câmbio R$6,00+ ou fibra curta US$620+ para avaliar o impacto.';
+  }
+  kv.className='verdict '+cls; kv.innerHTML=tx;
+
+  const d={labels:['Suno','Cenário','Cotação'],datasets:[{data:[5.94,Math.max(precoAcao,0),cotacao],backgroundColor:['#4a8ef5','#e05252','#2eca8a'],borderRadius:4}]};
+  if(klbnChart){klbnChart.data.datasets[0].data=d.datasets[0].data;klbnChart.update();return;}
+  klbnChart=new Chart(document.getElementById('chart-klbn'),{type:'bar',data:d,options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>'R$ '+c.parsed.y.toFixed(2)}}},scales:{y:{beginAtZero:true,ticks:{callback:v=>'R$'+v.toFixed(2),font:{size:11},color:'#8b8fa8'},grid:{color:'#2a2d35'}},x:{ticks:{font:{size:11},color:'#8b8fa8'},grid:{display:false}}}}});
+}
+
+// ═══════════════════════════════════════════════
+// PRIO3 — PREMISSAS SUNO
+// ═══════════════════════════════════════════════
+const PRIO_SUNO = {
+  brent: 65, fx: 5.50, desag: 10,
+  frade: 25.5, polvo: 13.5, alba: 28.5, wahoo: 30, pereg: 39,
+  lift: 12.5, disc: 10
+};
+
+function resetPrio() {
+  Object.keys(PRIO_SUNO).forEach(k => {
+    const el = document.getElementById('p-' + k);
+    if (el) el.value = PRIO_SUNO[k];
+  });
+  calcPrio();
+  const btn = document.querySelector('#panel-prio3 .btn-reset');
+  btn.style.borderColor = 'var(--green)';
+  btn.style.color = 'var(--green)';
+  setTimeout(() => { btn.style.borderColor=''; btn.style.color=''; }, 800);
+}
+
+const P_ACOES   = 810.25; // milhões
+const P_DIVIDA_USD = 6900; // US$ MM dívida bruta aprox (inclui Peregrino)
+const P_CAIXA_USD  = 1500; // US$ MM caixa aprox
+const P_CUSTO_DIV  = 0.0635; // 6,35% a.a. USD
+const P_REND_CAIXA = 0.04;   // 4% Treasury 10y
+let prioChart = null;
+
+function calcPrio() {
+  const brent = +document.getElementById('p-brent').value;
+  const fx    = +document.getElementById('p-fx').value;
+  const desag = +document.getElementById('p-desag').value;
+  const frade = +document.getElementById('p-frade').value;
+  const polvo = +document.getElementById('p-polvo').value;
+  const alba  = +document.getElementById('p-alba').value;
+  const wahoo = +document.getElementById('p-wahoo').value;
+  const pereg = +document.getElementById('p-pereg').value;
+  const lift  = +document.getElementById('p-lift').value;
+  const disc  = +document.getElementById('p-disc').value / 100;
+  const cotacao = liveQuotes.PRIO3 || 57.80;
+
+  // Atualiza labels
+  document.getElementById('po-brent').textContent = 'US$ ' + brent;
+  document.getElementById('po-fx').textContent    = 'R$ ' + fx.toFixed(2);
+  document.getElementById('po-desag').textContent = 'US$ ' + desag.toFixed(1);
+  document.getElementById('po-frade').textContent = frade.toFixed(1);
+  document.getElementById('po-polvo').textContent = polvo.toFixed(1);
+  document.getElementById('po-alba').textContent  = alba.toFixed(1);
+  document.getElementById('po-wahoo').textContent = wahoo.toFixed(1);
+  document.getElementById('po-pereg').textContent = pereg.toFixed(1);
+  document.getElementById('po-lift').textContent  = 'US$ ' + lift.toFixed(1);
+  document.getElementById('po-disc').textContent  = disc*100 .toFixed(1) + '%';
+
+  // Produção total diária
+  const prodLegado = frade + polvo + alba + wahoo; // kbbl/d — campos com royalty 9,4%
+  const prodPereg  = pereg;                         // kbbl/d — royalty 13%
+  const prodTotal  = prodLegado + prodPereg;
+
+  // Receita líquida anual (US$ MM)
+  // Legados: preço = brent; Peregrino: preço = brent - deságio
+  const recLegado  = prodLegado * 365 * brent / 1000;           // US$ MM
+  const recPereg   = prodPereg  * 365 * (brent - desag) / 1000; // US$ MM
+  const recBruta   = recLegado + recPereg;
+
+  // Royalties
+  const royLegado  = recLegado * 0.094;
+  const royPereg   = recPereg  * 0.13;
+  const royTotal   = royLegado + royPereg;
+
+  const recLiq     = recBruta - royTotal;
+
+  // Lifting cost (US$ MM)
+  const liftMM     = prodTotal * 365 * lift / 1000;
+
+  // D&A como proxy CapEx manutenção (7,5 US$/bbl)
+  const capexMM    = prodTotal * 365 * 7.5 / 1000;
+
+  // Despesas operacionais: G&A 3,5 + comercialização 3,5 = 7 US$/bbl
+  const opexMM     = prodTotal * 365 * 7.0 / 1000;
+
+  const ebitMM     = recLiq - liftMM - capexMM - opexMM;
+
+  // Resultado financeiro líquido
+  const finMM      = P_DIVIDA_USD * P_CUSTO_DIV - P_CAIXA_USD * P_REND_CAIXA;
+
+  const ebtMM      = ebitMM - finMM;
+  const irMM       = Math.max(0, ebtMM * 0.20);
+  const fclMM      = ebtMM - irMM; // US$ MM
+
+  // Valor justo
+  const vjUSD      = fclMM / disc;         // US$ MM
+  const vjBRL      = vjUSD * fx;            // R$ MM
+  const precoAcao  = vjBRL / P_ACOES;      // R$/ação
+  const upside     = ((precoAcao / cotacao) - 1) * 100;
+
+  const f0 = v => Math.round(v).toLocaleString('pt-BR');
+  const f2 = v => v.toFixed(2);
+
+  // DRE
+  const ebitColor = ebitMM > 1500 ? 'var(--green)' : ebitMM > 800 ? 'var(--gold)' : 'var(--red)';
+  document.getElementById('pd-rec').textContent   = f0(recLiq);
+  document.getElementById('pd-lift').textContent  = '(' + f0(liftMM) + ')';
+  document.getElementById('pd-roy').textContent   = '(' + f0(royTotal) + ')';
+  document.getElementById('pd-capex').textContent = '(' + f0(capexMM) + ')';
+  document.getElementById('pd-opex').textContent  = '(' + f0(opexMM) + ')';
+  document.getElementById('pd-ebit').textContent  = f0(ebitMM);
+  document.getElementById('pd-ebit').style.color  = ebitColor;
+  document.getElementById('pd-fin').textContent   = '(' + f0(finMM) + ')';
+  document.getElementById('pd-ir').textContent    = '(' + f0(irMM) + ')';
+  document.getElementById('pd-fcl').textContent   = f0(fclMM);
+
+  // Cards
+  document.getElementById('pm-rec').textContent   = 'US$ ' + (recLiq/1000).toFixed(1) + ' bi';
+  document.getElementById('pm-ebit').textContent  = 'US$ ' + (ebitMM/1000).toFixed(1) + ' bi';
+  document.getElementById('pm-ebit').style.color  = ebitColor;
+  document.getElementById('pm-fcl').textContent   = 'US$ ' + (fclMM/1000).toFixed(1) + ' bi';
+  document.getElementById('pm-vj').textContent    = 'R$ ' + (vjBRL/1000).toFixed(1) + ' bi';
+  document.getElementById('pm-pa').textContent    = 'R$ ' + f2(precoAcao);
+  document.getElementById('pm-pa').style.color    = precoAcao > cotacao ? 'var(--green)' : 'var(--red)';
+  document.getElementById('pm-upside').textContent= (upside>=0?'+':'') + upside.toFixed(0) + '%';
+  document.getElementById('pm-upside').style.color= upside >= 0 ? 'var(--green)' : 'var(--red)';
+  document.getElementById('pm-upside-sub').textContent = 'vs R$ ' + cotacao.toFixed(2);
+
+  // Verdict
+  const pv = document.getElementById('p-verdict');
+  let cls, tx;
+  if (precoAcao >= cotacao * 1.20) {
+    cls='green'; tx='<strong>Margem de segurança presente:</strong> preço justo de R$'+f2(precoAcao)+', upside de '+upside.toFixed(0)+'% sobre R$'+cotacao.toFixed(2)+'. Com Brent a US$'+brent+', a PRIO opera confortavelmente acima do seu breakeven de ~US$26/bbl.';
+  } else if (precoAcao > cotacao) {
+    cls='yellow'; tx='<strong>Assimetria limitada:</strong> preço justo de R$'+f2(precoAcao)+' ('+upside.toFixed(0)+'%). Uma queda adicional do Brent ou valorização do real comprime rapidamente o FCL.';
+  } else {
+    cls='red'; tx='<strong>Cenário exigente:</strong> preço justo de R$'+f2(precoAcao)+' abaixo de R$'+cotacao.toFixed(2)+'. Eleve o Brent para US$70+ ou reduza a taxa de desconto para avaliar a assimetria.';
+  }
+  pv.className = 'verdict ' + cls;
+  pv.innerHTML = tx;
+
+  // Chart
+  const d = {
+    labels: ['Suno (Brent 65)', 'Cenário', 'Cotação'],
+    datasets: [{ data: [62.75, Math.max(precoAcao, 0), cotacao], backgroundColor: ['#4a8ef5','#e05252','#2eca8a'], borderRadius: 4 }]
+  };
+  if (prioChart) { prioChart.data.datasets[0].data = d.datasets[0].data; prioChart.update(); return; }
+  prioChart = new Chart(document.getElementById('chart-prio'), {
+    type: 'bar', data: d,
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => 'R$ '+c.parsed.y.toFixed(2) } } },
+      scales: {
+        y: { beginAtZero: true, ticks: { callback: v => 'R$'+v.toFixed(0), font:{size:11}, color:'#8b8fa8' }, grid: { color:'#2a2d35' } },
+        x: { ticks: { font:{size:11}, color:'#8b8fa8' }, grid: { display: false } }
+      }
+    }
+  });
+}
+
+// ═══════════════════════════════════════════════
+// GMAT3 — PREMISSAS SUNO
+// ═══════════════════════════════════════════════
+const GMAT_SUNO = {
+  rec: 38.4, sss: 3, lojas: 25, recloja: 80,
+  ebit: 6.5, capex: 1.0, giro: 14, disc: 10, perp: 2.5
+};
+const GMAT_ACOES = 2300; // milhões
+let gmatChart = null;
+
+function resetGmat() {
+  Object.keys(GMAT_SUNO).forEach(k => {
+    const el = document.getElementById('g-' + k);
+    if (el) el.value = GMAT_SUNO[k];
+  });
+  calcGmat();
+  const btn = document.querySelector('#panel-gmat3 .btn-reset');
+  btn.style.borderColor = 'var(--green)'; btn.style.color = 'var(--green)';
+  setTimeout(() => { btn.style.borderColor=''; btn.style.color=''; }, 800);
+}
+
+function calcGmat() {
+  const recBase  = +document.getElementById('g-rec').value;      // R$ bi
+  const sss      = +document.getElementById('g-sss').value / 100;
+  const lojas    = +document.getElementById('g-lojas').value;
+  const recLoja  = +document.getElementById('g-recloja').value;  // R$ MM/loja
+  const ebitMgn  = +document.getElementById('g-ebit').value / 100;
+  const capex0   = +document.getElementById('g-capex').value * 1000; // R$ MM
+  const giro     = +document.getElementById('g-giro').value / 100;
+  const disc     = +document.getElementById('g-disc').value / 100;
+  const perp     = +document.getElementById('g-perp').value / 100;
+  const cotacao  = liveQuotes.GMAT3 || 4.23;
+  const INFL     = 0.05; // inflação implícita para reajustar CapEx
+
+  // Atualiza labels
+  document.getElementById('go-rec').textContent    = 'R$ ' + recBase.toFixed(1) + ' bi';
+  document.getElementById('go-sss').textContent    = (sss*100).toFixed(1) + '%';
+  document.getElementById('go-lojas').textContent  = lojas + ' lojas';
+  document.getElementById('go-recloja').textContent= 'R$ ' + recLoja + ' MM';
+  document.getElementById('go-ebit').textContent   = (ebitMgn*100).toFixed(2) + '%';
+  document.getElementById('go-capex').textContent  = 'R$ ' + (capex0/1000).toFixed(1) + ' bi';
+  document.getElementById('go-giro').textContent   = (giro*100).toFixed(1) + '%';
+  document.getElementById('go-disc').textContent   = (disc*100).toFixed(1) + '%';
+  document.getElementById('go-perp').textContent   = (perp*100).toFixed(2) + '%';
+
+  // Projeção 10 anos
+  const anos = 10;
+  let recAnterior = recBase * 1000; // R$ MM
+  let girAnterior = recAnterior * giro;
+  let vpTotal = 0;
+  const tabelaRows = [];
+
+  for (let t = 1; t <= anos; t++) {
+    // Crescimento: SSS sobre base existente + novas lojas
+    const recNova  = lojas * recLoja;
+    const recAtual = recAnterior * (1 + sss) + recNova;
+    const ebit     = recAtual * ebitMgn;
+    const irAliq   = t <= 5 ? 0.15 : 0.20; // 15% até ~2030, depois 20%
+    const noplat   = ebit * (1 - irAliq);
+    const capexT   = capex0 * Math.pow(1 + INFL, t - 1);
+    const girAtual = recAtual * giro;
+    const dGiro    = girAtual - girAnterior;
+    const fcff     = noplat - capexT - dGiro;
+    const vp       = fcff / Math.pow(1 + disc, t);
+    vpTotal       += vp;
+    tabelaRows.push({ ano: 2026 + t - 1, rec: recAtual, fcff, vp });
+    recAnterior   = recAtual;
+    girAnterior   = girAtual;
+  }
+
+  // Perpetuidade (Gordon) sobre FCFF do último ano normalizado
+  const fcffUlt  = tabelaRows[tabelaRows.length - 1].fcff;
+  const fcffPerp = fcffUlt * (1 + perp);
+  const vpPerp   = (disc > perp) ? (fcffPerp / (disc - perp)) / Math.pow(1 + disc, anos) : 0;
+  const vpTotal2 = vpTotal + vpPerp;
+
+  // Valor por ação
+  // vpTotal2 em R$ MM, GMAT_ACOES em milhões → divisão direta = R$/ação
+  const precoAcao = vpTotal2 / GMAT_ACOES;
+  const upside    = ((precoAcao / cotacao) - 1) * 100;
+
+  // Dados ano 1
+  const a1 = tabelaRows[0];
+  const f0 = v => Math.round(v).toLocaleString('pt-BR');
+  const f2 = v => v.toFixed(2);
+
+  // DRE ano 1
+  const ebitA1   = a1.rec * ebitMgn;
+  const noplatA1 = ebitA1 * 0.85;
+  const capexA1  = capex0;
+  const dGiroA1  = a1.rec * giro - recBase * 1000 * giro;
+  document.getElementById('gd-rec').textContent    = f0(a1.rec);
+  document.getElementById('gd-ebit').textContent   = f0(ebitA1);
+  document.getElementById('gd-noplat').textContent = f0(noplatA1);
+  document.getElementById('gd-capex').textContent  = '(' + f0(capexA1) + ')';
+  document.getElementById('gd-giro').textContent   = '(' + f0(Math.max(0,dGiroA1)) + ')';
+  document.getElementById('gd-fcff').textContent   = f0(a1.fcff);
+  document.getElementById('gd-fcff').style.color   = a1.fcff > 0 ? 'var(--green)' : 'var(--red)';
+
+  // Cards
+  document.getElementById('gm-rec').textContent    = 'R$ ' + (a1.rec/1000).toFixed(1) + ' bi';
+  document.getElementById('gm-noplat').textContent = 'R$ ' + (noplatA1/1000).toFixed(1) + ' bi';
+  document.getElementById('gm-vp').textContent     = 'R$ ' + (vpTotal/1000).toFixed(1) + ' bi';
+  document.getElementById('gm-vperp').textContent  = 'R$ ' + (vpPerp/1000).toFixed(1) + ' bi';
+  document.getElementById('gm-pa').textContent     = 'R$ ' + f2(precoAcao);
+  document.getElementById('gm-pa').style.color     = precoAcao > cotacao ? 'var(--green)' : 'var(--red)';
+  document.getElementById('gm-upside').textContent = (upside>=0?'+':'') + upside.toFixed(0) + '%';
+  document.getElementById('gm-upside').style.color = upside >= 0 ? 'var(--green)' : 'var(--red)';
+  document.getElementById('gm-upside-sub').textContent = 'vs R$ ' + cotacao.toFixed(2);
+
+  // Tabela fluxos
+  const tbl = document.getElementById('g-fcff-table');
+  const header = tbl.querySelector('.dre-row.header');
+  tbl.innerHTML = '';
+  tbl.appendChild(header);
+  tabelaRows.forEach(r => {
+    const row = document.createElement('div');
+    row.className = 'dre-row';
+    const fcffColor = r.fcff > 0 ? 'var(--green)' : 'var(--red)';
+    row.innerHTML = `<span class="dre-label">${r.ano}</span><span class="dre-suno">R$ ${(r.rec/1000).toFixed(1)} bi</span><span class="dre-mine" style="color:${fcffColor}">R$ ${f0(r.fcff)}</span>`;
+    tbl.appendChild(row);
+  });
+  // Linha perpetuidade
+  const rowP = document.createElement('div');
+  rowP.className = 'dre-row total';
+  rowP.innerHTML = `<span class="dre-label bold">Perpetuidade</span><span class="dre-suno">—</span><span class="dre-mine" style="color:var(--gold)">R$ ${f0(vpPerp)}</span>`;
+  tbl.appendChild(rowP);
+
+  // Verdict
+  const gv = document.getElementById('g-verdict');
+  let cls, tx;
+  if (precoAcao >= cotacao * 1.20) {
+    cls='green'; tx=`<strong>Margem de segurança presente:</strong> preço justo de R$${f2(precoAcao)}, upside de ${upside.toFixed(0)}% sobre R$${cotacao.toFixed(2)}. Expansão de ${lojas} lojas/ano sustenta crescimento de receita acima de 10% a.a.`;
+  } else if (precoAcao > cotacao) {
+    cls='yellow'; tx=`<strong>Assimetria limitada:</strong> preço justo de R$${f2(precoAcao)} (${upside.toFixed(0)}%). Ajuste de margem EBIT ou ritmo de abertura de lojas pode mudar rapidamente o cenário.`;
+  } else {
+    cls='red'; tx=`<strong>Cenário exigente:</strong> preço justo de R$${f2(precoAcao)} abaixo da cotação. Eleve a margem EBIT para 7%+ ou reduza a taxa de desconto para avaliar a assimetria.`;
+  }
+  gv.className = 'verdict ' + cls;
+  gv.innerHTML = tx;
+
+  // Chart
+  const chartData = {
+    labels: ['VJ Suno', 'Preço-teto', 'Cenário', 'Cotação'],
+    datasets: [{ data: [7.63, 6.10, Math.max(precoAcao,0), cotacao], backgroundColor: ['#4a8ef5','#d4a843','#e05252','#2eca8a'], borderRadius: 4 }]
+  };
+  if (gmatChart) { gmatChart.data.datasets[0].data = chartData.datasets[0].data; gmatChart.update(); return; }
+  gmatChart = new Chart(document.getElementById('chart-gmat'), {
+    type: 'bar', data: chartData,
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => 'R$ '+c.parsed.y.toFixed(2) } } },
+      scales: {
+        y: { beginAtZero: true, ticks: { callback: v => 'R$'+v.toFixed(1), font:{size:11}, color:'#8b8fa8' }, grid: { color:'#2a2d35' } },
+        x: { ticks: { font:{size:11}, color:'#8b8fa8' }, grid: { display: false } }
+      }
+    }
+  });
+}
+
+// Init
+calcVamo();
+calcKlbn();
+calcPrio();
+calcGmat();
+</script>
+</body>
+</html>
